@@ -23,11 +23,3 @@ export interface Activity {
   time: string;
   color: string;
 }
-
-export interface WaitingClient {
-  id: string;
-  name: string;
-  docType: string;
-  status: 'MENDESAK' | 'REVIEW';
-  initials: string;
-}

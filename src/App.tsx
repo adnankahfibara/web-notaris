@@ -8,8 +8,6 @@ import {
   LayoutDashboard, 
   Users, 
   LogOut, 
-  Bell, 
-  Settings, 
   Search, 
   Filter, 
   Plus, 
@@ -20,18 +18,18 @@ import {
   CheckCircle2,
   ShieldCheck,
   TrendingUp,
-  Cloud,
-  Eye,
   Mail,
   Lock,
   ArrowRight,
   Save,
   CheckCircle,
-  FileText
+  FileText,
+  Edit,
+  Trash2,
+  X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { ViewType, Client, Activity, WaitingClient } from './types';
-import { MOCK_WAITING_LIST } from './constants';
+import { ViewType, Client, Activity } from './types';
 
 export default function App() {
   const [view, setView] = useState<ViewType>('login');
@@ -70,6 +68,37 @@ export default function App() {
     
     setActivities(prev => [activity, ...prev]);
     setView('clients');
+  };
+
+  const handleDeleteClient = (clientId: string) => {
+    const client = clients.find(c => c.id === clientId);
+    if (!client) return;
+
+    if (window.confirm(`Apakah Anda yakin ingin menghapus data klien "${client.name}"?`)) {
+      setClients(prev => prev.filter(c => c.id !== clientId));
+      
+      const activity: Activity = {
+        id: Math.random().toString(36).substring(7),
+        type: 'Klien Dihapus',
+        details: `Klien: ${client.name}`,
+        color: 'bg-error',
+        time: 'Baru saja'
+      };
+      setActivities(prev => [activity, ...prev]);
+    }
+  };
+
+  const handleUpdateClient = (updatedClient: Client) => {
+    setClients(prev => prev.map(c => c.id === updatedClient.id ? updatedClient : c));
+    
+    const activity: Activity = {
+      id: Math.random().toString(36).substring(7),
+      type: 'Data Klien Diperbarui',
+      details: `Klien: ${updatedClient.name}`,
+      color: 'bg-secondary',
+      time: 'Baru saja'
+    };
+    setActivities(prev => [activity, ...prev]);
   };
 
   if (isLoading) {
@@ -111,7 +140,7 @@ export default function App() {
                 <Gavel size={24} className="text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold leading-none tracking-tight">LexNotary</h1>
+                <h1 className="text-xl font-bold leading-none tracking-tight">Notaris</h1>
                 <p className="text-[10px] text-slate-400 uppercase tracking-widest mt-1">Legal Management</p>
               </div>
             </div>
@@ -177,7 +206,7 @@ export default function App() {
             </h2>
             <div className="hidden sm:block h-4 w-px bg-outline-variant" />
             <p className="hidden sm:block text-on-surface-variant text-sm font-medium">
-              {view === 'add-client' ? 'Manajemen Rekor Hukum' : 'LexNotary System v1.2'}
+              {view === 'add-client' ? 'Manajemen Rekor Hukum' : 'Notaris System v1.2'}
             </p>
           </div>
 
@@ -188,15 +217,6 @@ export default function App() {
                 placeholder="Cari klien atau dokumen..."
                 className="w-full bg-surface-container-low border-none rounded-full pl-10 pr-4 py-2 text-sm focus:ring-2 focus:ring-primary/10 transition-all outline-none"
               />
-            </div>
-            <div className="flex items-center gap-1 sm:gap-2">
-              <button className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-lg transition-all relative">
-                <Bell size={20} />
-                <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border-2 border-white" />
-              </button>
-              <button className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container-low rounded-lg transition-all">
-                <Settings size={20} />
-              </button>
             </div>
             <div className="h-8 w-px bg-outline-variant mx-1" />
             <img 
@@ -219,7 +239,14 @@ export default function App() {
                 transition={{ duration: 0.2 }}
               >
                 {view === 'dashboard' && <DashboardView onNewClient={() => setView('add-client')} clients={clients} activities={activities} />}
-                {view === 'clients' && <ClientsListView onAddClient={() => setView('add-client')} clients={clients} />}
+                {view === 'clients' && (
+                  <ClientsListView 
+                    onAddClient={() => setView('add-client')} 
+                    clients={clients} 
+                    onDeleteClient={handleDeleteClient}
+                    onUpdateClient={handleUpdateClient}
+                  />
+                )}
                 {view === 'add-client' && <AddClientView onCancel={() => setView('clients')} onSubmit={handleAddClient} />}
               </motion.div>
             </AnimatePresence>
@@ -227,7 +254,7 @@ export default function App() {
         </div>
 
         <footer className="px-8 py-3 border-t border-outline-variant bg-white text-center shrink-0">
-          <p className="text-[10px] sm:text-xs text-on-surface-variant">© 2023 LexNotary Digital Systems. Seluruh hak cipta dilindungi. Versi Enterprise 1.2.0</p>
+          <p className="text-[10px] sm:text-xs text-on-surface-variant">© 2023 Notaris Digital Systems. Seluruh hak cipta dilindungi. Versi Enterprise 1.2.0</p>
         </footer>
       </div>
     </div>
@@ -283,7 +310,7 @@ function LoginView({ onLoginSuccess }: { onLoginSuccess: (user: any) => void }) 
             <div className="w-12 h-12 bg-primary rounded-xl flex items-center justify-center shadow-lg">
               <Gavel size={32} className="text-on-primary" />
             </div>
-            <span className="text-2xl font-bold tracking-tight text-primary">LexNotary</span>
+            <span className="text-2xl font-bold tracking-tight text-primary">Notaris</span>
           </div>
           <h1 className="text-2xl font-bold text-on-surface">Masuk ke Sistem</h1>
           <p className="text-on-surface-variant font-medium">Akses dasbor manajemen notaris Anda</p>
@@ -354,7 +381,7 @@ function LoginView({ onLoginSuccess }: { onLoginSuccess: (user: any) => void }) 
 
         <footer className="flex justify-center py-4">
           <p className="text-xs text-outline italic text-center leading-relaxed">
-            Login aman menggunakan infrastruktur LexNotary Cloud.<br/>
+            Login aman menggunakan infrastruktur Notaris Cloud.<br/>
             Username default: <span className="font-bold underline">notaris</span> | Password: <span className="font-bold underline">123456</span>
           </p>
         </footer>
@@ -379,10 +406,7 @@ function DashboardView({ onNewClient, clients, activities }: { onNewClient: () =
             <Plus size={18} />
             Klien Baru
           </button>
-          <button className="flex-1 sm:flex-none border border-outline text-on-surface-variant px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg font-semibold flex items-center justify-center gap-2 hover:bg-white transition-all text-sm">
-            <LogOut size={18} className="rotate-180" />
-            Laporan
-          </button>
+
         </div>
       </div>
 
@@ -481,68 +505,6 @@ function DashboardView({ onNewClient, clients, activities }: { onNewClient: () =
           </div>
         </div>
       </div>
-
-      <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-12 md:col-span-4 bg-primary text-on-primary p-8 rounded-xl shadow-lg relative overflow-hidden group">
-          <div className="relative z-10">
-            <h4 className="text-lg font-bold">Upgrade Cloud</h4>
-            <p className="text-sm opacity-80 mt-2">Sisa penyimpanan: 100GB dari 100GB. Segera perbarui paket Anda.</p>
-            <button className="mt-8 bg-white text-primary px-6 py-2.5 rounded-lg font-bold w-full hover:bg-surface-bright transition-all active:scale-95 shadow-lg">
-              Perbarui Sekarang
-            </button>
-          </div>
-          <Cloud className="absolute -right-8 -bottom-8 w-40 h-40 opacity-10 group-hover:scale-110 transition-transform duration-700" />
-        </div>
-        
-        <div className="col-span-12 md:col-span-8 bg-white rounded-xl border border-outline-variant shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-outline-variant">
-            <h3 className="text-lg font-semibold text-primary">Daftar Tunggu Tanda Tangan</h3>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="text-xs font-bold text-on-surface-variant uppercase tracking-wider">
-                  <th className="px-6 py-4">Klien</th>
-                  <th className="px-6 py-4">Jenis Dokumen</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4 text-right">Tindakan</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-container">
-                {MOCK_WAITING_LIST.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-6 py-12 text-center text-sm text-on-surface-variant italic opacity-50">
-                      Belum ada klien dalam daftar tunggu
-                    </td>
-                  </tr>
-                ) : MOCK_WAITING_LIST.map((item) => (
-                  <tr key={item.id} className="group hover:bg-surface-container-low transition-colors">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-surface-container flex items-center justify-center font-bold text-xs text-primary">
-                          {item.initials}
-                        </div>
-                        <span className="font-semibold text-sm">{item.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-on-surface-variant">{item.docType}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase ${item.status === 'MENDESAK' ? 'bg-error-container text-on-error-container' : 'bg-secondary-container text-on-secondary-container'}`}>
-                        {item.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <button className="p-2 text-primary hover:bg-surface-container rounded-lg transition-all">
-                        <Eye size={18} />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
@@ -585,9 +547,24 @@ function StatCard({ icon, label, value, trend, color, iconColor, subtitle, progr
   );
 }
 
-function ClientsListView({ onAddClient, clients }: { onAddClient: () => void, clients: Client[] }) {
+function ClientsListView({ onAddClient, clients, onDeleteClient, onUpdateClient }: { onAddClient: () => void, clients: Client[], onDeleteClient: (id: string) => void, onUpdateClient: (client: Client) => void }) {
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+
   return (
     <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+      <AnimatePresence>
+        {editingClient && (
+          <EditClientModal 
+            client={editingClient} 
+            onClose={() => setEditingClient(null)} 
+            onSave={(updated) => {
+              onUpdateClient(updated);
+              setEditingClient(null);
+            }} 
+          />
+        )}
+      </AnimatePresence>
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="relative w-full max-w-md group">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors" size={20} />
@@ -653,11 +630,19 @@ function ClientsListView({ onAddClient, clients }: { onAddClient: () => void, cl
                   <td className="px-6 py-4 text-sm text-on-surface-variant">{client.createdAt}</td>
                   <td className="px-6 py-4 text-right">
                     <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button className="p-2 text-on-surface-variant hover:text-primary hover:bg-surface-container rounded-lg transition-all">
-                        <Settings size={18} />
+                      <button 
+                        onClick={() => setEditingClient(client)}
+                        className="p-2 text-primary hover:bg-primary/10 rounded-lg transition-all"
+                        title="Edit Data"
+                      >
+                        <Edit size={18} />
                       </button>
-                      <button className="p-2 text-error hover:bg-error-container rounded-lg transition-all">
-                        <FileText size={18} className="text-error" />
+                      <button 
+                        onClick={() => onDeleteClient(client.id)}
+                        className="p-2 text-error hover:bg-error/10 rounded-lg transition-all"
+                        title="Hapus Klien"
+                      >
+                        <Trash2 size={18} />
                       </button>
                     </div>
                   </td>
@@ -702,6 +687,115 @@ function SummaryCard({ icon, bg, iconColor, label, value }: any) {
         <p className="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">{label}</p>
         <h4 className="text-2xl font-bold text-primary mt-1">{value}</h4>
       </div>
+    </div>
+  );
+}
+
+function EditClientModal({ client, onClose, onSave }: { client: Client, onClose: () => void, onSave: (updated: Client) => void }) {
+  const [formData, setFormData] = useState({ ...client });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSave(formData);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <motion.div 
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+      />
+      <motion.div 
+        initial={{ opacity: 0, scale: 0.95, y: 20 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 20 }}
+        className="relative bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden overflow-y-auto max-h-[90vh]"
+      >
+        <div className="px-8 py-6 border-b border-outline-variant flex items-center justify-between bg-primary text-on-primary">
+          <div className="flex items-center gap-3">
+            <Edit size={24} />
+            <h3 className="text-xl font-bold">Edit Data Klien</h3>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
+            <X size={24} />
+          </button>
+        </div>
+        
+        <form className="p-8 space-y-6" onSubmit={handleSubmit}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <label className="text-sm font-bold text-on-surface block">Nama Lengkap</label>
+              <input 
+                required
+                className="w-full border border-outline-variant rounded-xl px-4 py-3 focus:border-primary focus:ring-1 focus:ring-primary bg-surface-container-lowest text-sm outline-none"
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-bold text-on-surface block">No. Telepon</label>
+              <input 
+                className="w-full border border-outline-variant rounded-xl px-4 py-3 focus:border-primary focus:ring-1 focus:ring-primary bg-surface-container-lowest text-sm outline-none"
+                value={formData.phone}
+                onChange={(e) => setFormData({...formData, phone: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-bold text-on-surface block">Email</label>
+              <input 
+                className="w-full border border-outline-variant rounded-xl px-4 py-3 focus:border-primary focus:ring-1 focus:ring-primary bg-surface-container-lowest text-sm outline-none"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <label className="text-sm font-bold text-on-surface block">Jenis Layanan</label>
+              <select 
+                required
+                className="w-full border border-outline-variant rounded-xl px-4 py-3 focus:border-primary focus:ring-1 focus:ring-primary bg-surface-container-lowest text-sm outline-none"
+                value={formData.serviceType}
+                onChange={(e) => setFormData({...formData, serviceType: e.target.value})}
+              >
+                <option value="Akta Jual Beli">Akta Jual Beli</option>
+                <option value="Pendirian PT">Pendirian PT</option>
+                <option value="Legalitas Dokumen">Legalitas Dokumen</option>
+                <option value="Warisan">Warisan</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-bold text-on-surface block">Alamat Lengkap</label>
+            <textarea 
+              className="w-full border border-outline-variant rounded-xl px-4 py-3 focus:border-primary focus:ring-1 focus:ring-primary bg-surface-container-lowest text-sm outline-none"
+              rows={3}
+              value={formData.address}
+              onChange={(e) => setFormData({...formData, address: e.target.value})}
+            />
+          </div>
+
+          <div className="pt-6 border-t border-outline-variant flex items-center justify-end gap-3">
+            <button 
+              type="button"
+              onClick={onClose}
+              className="px-6 py-2.5 font-bold text-on-surface-variant hover:text-primary transition-colors text-sm"
+            >
+              Batal
+            </button>
+            <button 
+              type="submit"
+              className="px-8 py-2.5 bg-primary text-white font-bold rounded-xl hover:bg-primary-container transition-all shadow-lg active:scale-95 flex items-center gap-2 text-sm"
+            >
+              <Save size={18} />
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </motion.div>
     </div>
   );
 }

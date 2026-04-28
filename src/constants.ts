@@ -3,10 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Client, Activity, WaitingClient } from './types';
+import { Client, Activity } from './types';
 
 export const MOCK_CLIENTS: Client[] = [];
 
 export const MOCK_ACTIVITIES: Activity[] = [];
-
-export const MOCK_WAITING_LIST: WaitingClient[] = [];

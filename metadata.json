@@ -1,6 +1,6 @@
 {
-  "name": "LexNotary",
-  "description": "A secure and professional and management system for legal documents and client data.",
+  "name": "Notaris",
+  "description": "Sistem manajemen notaris profesional untuk dokumen hukum dan data klien.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }
